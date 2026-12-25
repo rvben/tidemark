@@ -1,4 +1,4 @@
-.PHONY: build test lint fmt fmt-check clippy score check ci install release-patch release-minor release-major
+.PHONY: build test lint fmt fmt-check clippy score check ci coverage ci-tools install release-patch release-minor release-major
 
 build:
 	cargo build --release
@@ -24,6 +24,15 @@ score: build
 check: lint test
 
 ci: check score
+
+# Measure test coverage and write cobertura.xml for Codecov.
+coverage:
+	cargo tarpaulin --out xml
+
+# Install the Rust toolchain and the pinned test runner on a bare runner.
+ci-tools:
+	rustup toolchain install
+	cargo install cargo-nextest --version 0.9.143 --locked
 
 install:
 	cargo install --path .
